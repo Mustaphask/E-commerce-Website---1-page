@@ -1,0 +1,160 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "client"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  CUSTOMER
+  SHOP
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  CANCELLED
+}
+
+model User {
+  id   Int  @id @default(autoincrement())
+  role Role @default(CUSTOMER)
+
+  name     String
+  mobile   String  @unique
+  email    String? @unique
+  password String
+
+  orders Order[]
+  cart   Cart?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Order {
+  id     Int @id @default(autoincrement())
+  userId Int
+
+  subtotal Decimal     @db.Decimal(10, 2)
+  status   OrderStatus @default(PENDING)
+
+  shippingFullName String
+  shippingPhone    String
+  shippingAddress  String
+  shippingCity     String
+  shippingNotes    String?
+
+  items OrderItem[]
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id      Int @id @default(autoincrement())
+  orderId Int
+
+  productId Int?
+  name      String
+  price     Decimal @db.Decimal(10, 2)
+  qty       Int
+  image     String?
+
+  order   Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("order_items")
+}
+
+model Cart {
+  id     Int @id @default(autoincrement())
+  userId Int @unique
+
+  items CartItem[]
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CartItem {
+  id     Int @id @default(autoincrement())
+  cartId Int
+
+  productId Int?
+  name      String
+  price     Decimal @db.Decimal(10, 2)
+  qty       Int
+  image     String?
+
+  cart    Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id   Int    @id @default(autoincrement())
+  name String
+
+  products Product[]
+
+  createdAt DateTime @default(now())
+
+  @@map("categories")
+}
+
+model Product {
+  id          Int     @id @default(autoincrement())
+  name        String
+  description String? @db.Text
+  price       Decimal @db.Decimal(10, 2)
+  image       String?
+  stockQty    Int     @default(0)
+  isActive    Boolean @default(true)
+
+  categoryId Int?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  orderItems OrderItem[]
+  cartItems  CartItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("products")
+}
+
+model ContactMessage {
+  id      Int      @id @default(autoincrement())
+  name    String
+  email   String
+  message String   @db.Text
+
+  createdAt DateTime @default(now())
+
+  @@map("contact_messages")
+}
+
+model Newsletter {
+  id    Int    @id @default(autoincrement())
+  email String @unique
+
+  createdAt DateTime @default(now())
+
+  @@map("newsletter")
+}
