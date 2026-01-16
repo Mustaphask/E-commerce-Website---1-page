@@ -76,15 +76,15 @@ export function Footer() {
 
   return (
     <footer className="bg-white dark:bg-black border-t border-gray-200 dark:border-gray-800 mt-20">
-      <div className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-4 py-12 max-w-7xl">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
           {/* Company Info */}
           <div className={`${isRTL ? 'text-right' : 'text-left'}`}>
-            <h3 className="text-xl font-bold text-black dark:text-white mb-4">
-              <span className="text-[#06b6d4]">NewX</span>Shop
+            <h3 className="text-2xl font-black text-black dark:text-white mb-4">
+              <span className="text-[#06b6d4]">Sport</span>X
             </h3>
-            <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
-              Your trusted global marketplace for premium products. Shop with confidence, delivered with care.
+            <p className="text-gray-600 dark:text-gray-400 text-sm mb-4 leading-relaxed">
+              Your premium destination for authentic athletic footwear and sports gear. Run faster, live stronger.
             </p>
             <div className="flex gap-4">
               <a href="#" className="text-gray-600 dark:text-gray-400 hover:text-[#06b6d4] transition-colors text-2xl">

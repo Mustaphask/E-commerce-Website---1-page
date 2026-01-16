@@ -6,6 +6,7 @@ import { getTranslations, type Locale } from '@/lib/i18n'
 interface Category {
   id: number
   name: string
+  image: string | null
   createdAt: string
 }
 
@@ -109,14 +110,33 @@ export function CategoryGrid({ locale, selectedCategory, onCategorySelect }: Cat
                 }`}
               >
                 <div className={`absolute inset-0 bg-[#06b6d4]/5 opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl ${selectedCategory === category.id ? 'opacity-100' : ''}`}></div>
-                <div className="relative z-10 flex flex-col items-center">
-                  <div className="text-4xl md:text-5xl mb-2 transform group-hover:scale-110 transition-transform duration-300">
-                    {getCategoryIcon(category.name)}
+                {category.image ? (
+                  <>
+                    <img
+                      src={category.image}
+                      alt={category.name}
+                      className="absolute inset-0 w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-300"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none'
+                      }}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
+                    <div className="relative z-10 flex flex-col items-center justify-end h-full pb-2">
+                      <h3 className={`text-xs md:text-sm font-bold text-center px-2 text-white drop-shadow-lg`}>
+                        {category.name}
+                      </h3>
+                    </div>
+                  </>
+                ) : (
+                  <div className="relative z-10 flex flex-col items-center">
+                    <div className="text-4xl md:text-5xl mb-2 transform group-hover:scale-110 transition-transform duration-300">
+                      {getCategoryIcon(category.name)}
+                    </div>
+                    <h3 className={`text-xs md:text-sm font-bold text-center px-2 ${selectedCategory === category.id ? 'text-[#06b6d4]' : 'text-black dark:text-white'} group-hover:text-[#06b6d4] transition-colors`}>
+                      {category.name}
+                    </h3>
                   </div>
-                  <h3 className={`text-xs md:text-sm font-bold text-center px-2 ${selectedCategory === category.id ? 'text-[#06b6d4]' : 'text-black dark:text-white'} group-hover:text-[#06b6d4] transition-colors`}>
-                    {category.name}
-                  </h3>
-                </div>
+                )}
               </button>
             ))}
           </div>

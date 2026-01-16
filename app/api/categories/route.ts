@@ -24,6 +24,7 @@ export async function GET(request: Request) {
       categories: categories.map(cat => ({
         id: cat.id,
         name: cat.name,
+        image: cat.image,
         createdAt: cat.createdAt.toISOString(),
       }))
     });

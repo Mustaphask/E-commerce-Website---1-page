@@ -138,6 +138,14 @@ export async function PUT(
       isActive?: boolean;
     };
 
+    // Validate image: must be from uploads directory (no external URLs)
+    if (image !== undefined && image !== null && typeof image === 'string' && image.trim() && !image.startsWith('/uploads/')) {
+      return NextResponse.json(
+        { error: "Image must be uploaded from device. External URLs are not allowed." },
+        { status: 400 }
+      );
+    }
+
     const { PrismaClient } = await import("@prisma/client");
     const { PrismaMariaDb } = await import("@prisma/adapter-mariadb");
     

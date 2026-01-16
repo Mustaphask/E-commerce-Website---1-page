@@ -35,6 +35,7 @@ export default function DashboardProductsPage({ params }: DashboardProductsPageP
   const [products, setProducts] = useState<Product[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [isUploading, setIsUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [showModal, setShowModal] = useState(false)
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
@@ -93,6 +94,48 @@ export default function DashboardProductsPage({ params }: DashboardProductsPageP
       categoryId: product.category?.id.toString() || '',
     })
     setShowModal(true)
+  }
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      setError('Please select an image file')
+      return
+    }
+
+    // Validate file size (5MB max)
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Image size must be less than 5MB')
+      return
+    }
+
+    try {
+      setIsUploading(true)
+      setError(null)
+
+      const formData = new FormData()
+      formData.append('file', file)
+
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      })
+
+      const data = await response.json()
+
+      if (response.ok && data.url) {
+        setFormData({ ...formData, image: data.url })
+      } else {
+        setError(data.error || 'Failed to upload image')
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to upload image')
+    } finally {
+      setIsUploading(false)
+    }
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -359,14 +402,45 @@ export default function DashboardProductsPage({ params }: DashboardProductsPageP
 
                       <div>
                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                          Image URL
+                          Product Image
                         </label>
-                        <input
-                          type="url"
-                          value={formData.image}
-                          onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
+                        <div className="mb-2">
+                          <label className="block w-full">
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={handleImageUpload}
+                              disabled={isUploading}
+                              className="hidden"
+                              id="image-upload"
+                            />
+                            <span className="inline-block px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-600 cursor-pointer text-center disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                              {isUploading ? 'Uploading...' : '📤 Upload Image from Device'}
+                            </span>
+                          </label>
+                          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                            Supported: All image formats (Max 5MB)
+                          </p>
+                        </div>
+                        {formData.image && (
+                          <div className="mt-2">
+                            <img
+                              src={formData.image}
+                              alt="Preview"
+                              className="w-24 h-24 object-cover rounded-lg border border-gray-300 dark:border-gray-600"
+                              onError={(e) => {
+                                e.currentTarget.style.display = 'none'
+                              }}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setFormData({ ...formData, image: '' })}
+                              className="mt-1 text-xs text-red-600 dark:text-red-400 hover:underline"
+                            >
+                              Remove image
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </div>
 

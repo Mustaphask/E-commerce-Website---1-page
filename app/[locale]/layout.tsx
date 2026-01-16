@@ -4,8 +4,8 @@ import { ThemeProvider } from '@/components/theme-provider'
 import { AuthProvider } from '@/context/AuthContext'
 import { CartProvider } from '@/context/CartContext'
 import { LocaleWrapper } from '@/components/LocaleWrapper'
-import { Header } from '@/components/Header'
-import { Footer } from '@/components/Footer'
+import { SportifyHeader } from '@/components/layout/SportifyHeader'
+import { SportifyFooter } from '@/components/layout/SportifyFooter'
 import type { Locale } from '@/lib/i18n'
 
 export default function LocaleLayout({
@@ -23,9 +23,9 @@ export default function LocaleLayout({
         <AuthProvider>
           <CartProvider>
             <div className="min-h-screen bg-white dark:bg-black">
-              <Header />
-              <main>{children}</main>
-              <Footer />
+              <SportifyHeader />
+              <main className="pt-0">{children}</main>
+              <SportifyFooter />
             </div>
           </CartProvider>
         </AuthProvider>

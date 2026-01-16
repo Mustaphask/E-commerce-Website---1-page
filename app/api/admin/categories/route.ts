@@ -49,6 +49,7 @@ export async function GET(request: Request) {
       categories: categories.map(cat => ({
         id: cat.id,
         name: cat.name,
+        image: cat.image,
         productCount: cat._count.products,
         createdAt: cat.createdAt.toISOString(),
       }))
@@ -92,13 +93,22 @@ export async function POST(request: Request) {
       );
     }
 
-    const { name } = body as {
+    const { name, image } = body as {
       name?: string;
+      image?: string;
     };
 
     if (!name || !name.trim()) {
       return NextResponse.json(
         { error: "name is required" },
+        { status: 400 }
+      );
+    }
+
+    // Validate image: must be from uploads directory (no external URLs)
+    if (image && typeof image === 'string' && image.trim() && !image.startsWith('/uploads/')) {
+      return NextResponse.json(
+        { error: "Image must be uploaded from device. External URLs are not allowed." },
         { status: 400 }
       );
     }
@@ -113,6 +123,7 @@ export async function POST(request: Request) {
     const category = await prisma.category.create({
       data: {
         name: name.trim(),
+        image: image?.trim() || null,
       },
     });
 

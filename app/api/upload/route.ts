@@ -18,11 +18,10 @@ export async function POST(request: Request) {
       );
     }
 
-    // Validate file type
-    const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif"];
-    if (!allowedTypes.includes(file.type)) {
+    // Validate file type - accept all image types
+    if (!file.type.startsWith("image/")) {
       return NextResponse.json(
-        { error: "Invalid file type. Only images (JPEG, PNG, WEBP, GIF) are allowed." },
+        { error: "Invalid file type. Only image files are allowed." },
         { status: 400 }
       );
     }
@@ -41,7 +40,27 @@ export async function POST(request: Request) {
     const buffer = Buffer.from(bytes);
     const timestamp = Date.now();
     const randomString = Math.random().toString(36).substring(2, 15);
-    const extension = file.name.split(".").pop();
+    
+    // Get file extension from original filename or MIME type
+    let extension = file.name.split(".").pop()?.toLowerCase();
+    if (!extension || extension.length > 5) {
+      // Fallback to MIME type extension mapping
+      const mimeToExt: { [key: string]: string } = {
+        'image/jpeg': 'jpg',
+        'image/jpg': 'jpg',
+        'image/png': 'png',
+        'image/gif': 'gif',
+        'image/webp': 'webp',
+        'image/bmp': 'bmp',
+        'image/tiff': 'tiff',
+        'image/svg+xml': 'svg',
+        'image/x-icon': 'ico',
+        'image/avif': 'avif',
+        'image/heic': 'heic',
+      };
+      extension = mimeToExt[file.type] || 'jpg';
+    }
+    
     const filename = `${timestamp}-${randomString}.${extension}`;
 
     // Create uploads directory if it doesn't exist

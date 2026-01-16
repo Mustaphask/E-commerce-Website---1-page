@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { motion } from 'framer-motion'
 import { useCart } from '@/context/CartContext'
 import { useAuth } from '@/context/AuthContext'
 import { LanguageSwitcher } from './LanguageSwitcher'
@@ -26,11 +27,16 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-50 bg-white dark:bg-black backdrop-blur-xl border-b border-gray-200 dark:border-gray-800 shadow-lg">
-      <div className="container mx-auto px-4">
+    <motion.header
+      initial={{ y: -100 }}
+      animate={{ y: 0 }}
+      transition={{ duration: 0.5 }}
+      className="sticky top-0 z-50 bg-white/95 dark:bg-black/95 backdrop-blur-xl border-b border-gray-200/50 dark:border-gray-800/50 shadow-lg"
+    >
+      <div className="container mx-auto px-4 max-w-7xl">
         {/* Top Bar - Welcome Message (Desktop) */}
         {user && (
-          <div className={`hidden md:block py-2 border-b border-gray-200 dark:border-gray-800 ${isRTL ? 'text-right' : 'text-left'}`}>
+          <div className={`hidden md:block py-2 border-b border-gray-200/50 dark:border-gray-800/50 ${isRTL ? 'text-right' : 'text-left'}`}>
             <p className="text-xs text-gray-600 dark:text-gray-400">
               Welcome back, <span className="text-[#06b6d4] font-semibold">{user.name || 'User'}</span>
             </p>
@@ -40,17 +46,23 @@ export function Header() {
         {/* Main Header */}
         <div className={`flex items-center gap-4 py-4 ${isRTL ? 'flex-row-reverse' : ''}`}>
           {/* Logo */}
-          <Link
-            href={`/${locale}`}
-            className="flex items-center gap-2 text-xl md:text-2xl font-extrabold text-[#06b6d4] hover:text-[#0891b2] transition-all duration-300 tracking-tight flex-shrink-0"
-          >
-            <span className="text-2xl md:text-3xl">🛍️</span>
-            <span className="hidden sm:inline">NewXShop</span>
-          </Link>
+          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+            <Link
+              href={`/${locale}`}
+              className="flex items-center gap-2 text-xl md:text-2xl font-black text-[#06b6d4] hover:text-[#0891b2] transition-all duration-300 tracking-tight flex-shrink-0"
+            >
+              <span className="text-2xl md:text-3xl">👟</span>
+              <span className="hidden sm:inline">SportX</span>
+            </Link>
+          </motion.div>
 
           {/* Search Bar - Centered & Prominent */}
           <div className="flex-1 max-w-2xl mx-4 md:mx-8">
-            <div className={`relative transition-all duration-300 ${isSearchFocused ? 'scale-[1.02]' : ''}`}>
+            <motion.div
+              animate={{ scale: isSearchFocused ? 1.02 : 1 }}
+              transition={{ duration: 0.2 }}
+              className="relative"
+            >
               <input
                 type="text"
                 placeholder={t?.header?.search ?? "Search products, brands, categories..."}
@@ -70,14 +82,16 @@ export function Header() {
                 🔍
               </span>
               {searchQuery && (
-                <button
+                <motion.button
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
                   onClick={() => setSearchQuery('')}
                   className={`absolute top-1/2 -translate-y-1/2 ${isRTL ? 'left-4' : 'right-4'} text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors`}
                 >
                   ✕
-                </button>
+                </motion.button>
               )}
-            </div>
+            </motion.div>
           </div>
 
           {/* Right Side Actions */}
@@ -89,26 +103,34 @@ export function Header() {
             </div>
             
             {/* Wishlist Icon */}
-            <button
-              className="relative p-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-900 transition-all transform hover:scale-110"
+            <motion.button
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              className="relative p-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-900 transition-all"
               aria-label="Wishlist"
             >
               <span className="text-xl md:text-2xl">❤️</span>
-            </button>
+            </motion.button>
             
             {/* Cart Icon */}
-            <Link
-              href={`/${locale}/cart`}
-              className="relative p-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-900 transition-all transform hover:scale-110"
-              aria-label={t?.header?.cart ?? "Cart"}
-            >
-              <span className="text-xl md:text-2xl">🛒</span>
-              {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-[#06b6d4] text-black text-xs font-bold rounded-full w-5 h-5 md:w-6 md:h-6 flex items-center justify-center shadow-lg animate-pulse border-2 border-white dark:border-black">
-                  {cartCount > 99 ? '99+' : cartCount}
-                </span>
-              )}
-            </Link>
+            <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
+              <Link
+                href={`/${locale}/cart`}
+                className="relative p-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-900 transition-all"
+                aria-label={t?.header?.cart ?? "Cart"}
+              >
+                <span className="text-xl md:text-2xl">🛒</span>
+                {cartCount > 0 && (
+                  <motion.span
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    className="absolute -top-1 -right-1 bg-[#06b6d4] text-black text-xs font-bold rounded-full w-5 h-5 md:w-6 md:h-6 flex items-center justify-center shadow-lg border-2 border-white dark:border-black"
+                  >
+                    {cartCount > 99 ? '99+' : cartCount}
+                  </motion.span>
+                )}
+              </Link>
+            </motion.div>
 
             {/* Profile / Auth */}
             {user ? (
@@ -223,6 +245,6 @@ export function Header() {
           </div>
         )}
       </div>
-    </header>
+    </motion.header>
   )
 }

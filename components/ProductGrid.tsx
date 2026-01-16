@@ -56,7 +56,18 @@ export function ProductGrid({ locale, selectedCategory }: ProductGridProps) {
 
   // Product image helper
   const getProductImage = (product: Product) => {
-    if (product.image) return product.image;
+    if (product.image) {
+      // Ensure uploads paths are absolute (not relative to locale)
+      if (product.image.startsWith('/uploads/')) {
+        return product.image;
+      }
+      // If it's already a full URL, return as is
+      if (product.image.startsWith('http://') || product.image.startsWith('https://')) {
+        return product.image;
+      }
+      // Otherwise, treat as relative path
+      return product.image;
+    }
     // Premium placeholder images
     return 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=400&fit=crop';
   };

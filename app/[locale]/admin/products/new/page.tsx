@@ -47,10 +47,15 @@ export default function NewProductPage() {
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (!file) return
+    if (!file) {
+      console.log('No file selected')
+      return
+    }
+
+    console.log('File selected:', file.name, file.type, file.size)
 
     // Validate file type
-    if (!file.type.startsWith('image/')) {
+    if (!file.type || !file.type.startsWith('image/')) {
       setError('Please select an image file')
       return
     }
@@ -65,25 +70,34 @@ export default function NewProductPage() {
       setIsUploading(true)
       setError(null)
 
-      const formData = new FormData()
-      formData.append('file', file)
+      const uploadFormData = new FormData()
+      uploadFormData.append('file', file)
 
+      console.log('Uploading file to /api/upload...')
       const response = await fetch('/api/upload', {
         method: 'POST',
-        body: formData,
+        body: uploadFormData,
       })
 
       const data = await response.json()
+      console.log('Upload response:', response.status, data)
 
       if (response.ok && data.url) {
-        setFormData({ ...formData, image: data.url })
+        setFormData((prev) => ({ ...prev, image: data.url }))
+        console.log('Image uploaded successfully:', data.url)
       } else {
-        setError(data.error || 'Failed to upload image')
+        const errorMsg = data.error || 'Failed to upload image'
+        setError(errorMsg)
+        console.error('Upload failed:', errorMsg)
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to upload image')
+      const errorMsg = err instanceof Error ? err.message : 'Failed to upload image'
+      setError(errorMsg)
+      console.error('Upload error:', err)
     } finally {
       setIsUploading(false)
+      // Reset the file input so the same file can be selected again
+      e.target.value = ''
     }
   }
 
@@ -93,16 +107,26 @@ export default function NewProductPage() {
       setIsLoading(true)
       setError(null)
 
+      const payload: any = {
+        name: formData.name.trim(),
+        description: formData.description.trim() || null,
+        price: parseFloat(formData.price),
+        stockQty: parseInt(formData.stockQty) || 0,
+        categoryId: formData.categoryId ? parseInt(formData.categoryId) : null,
+      }
+      
+      // Only include image if it exists and is not empty
+      if (formData.image && formData.image.trim()) {
+        payload.image = formData.image.trim()
+      } else {
+        payload.image = null
+      }
+
+      console.log('Submitting product with payload:', payload)
+
       await apiFetch('/products', {
         method: 'POST',
-        body: JSON.stringify({
-          name: formData.name.trim(),
-          description: formData.description.trim() || null,
-          price: parseFloat(formData.price),
-          image: formData.image.trim() || null,
-          stockQty: parseInt(formData.stockQty) || 0,
-          categoryId: formData.categoryId ? parseInt(formData.categoryId) : null,
-        }),
+        body: JSON.stringify(payload),
       })
 
       router.push(`/${locale}/admin/products`)
@@ -219,34 +243,23 @@ export default function NewProductPage() {
               
               {/* File Upload */}
               <div className="mb-4">
-                <label className="block w-full">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleImageUpload}
-                    disabled={isUploading}
-                    className="hidden"
-                    id="image-upload"
-                  />
-                  <span className="btn-secondary inline-block cursor-pointer text-center disabled:opacity-50 disabled:cursor-not-allowed">
-                    {isUploading ? 'Uploading...' : '📤 Upload Image from Device'}
-                  </span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  disabled={isUploading}
+                  className="hidden"
+                  id="image-upload"
+                />
+                <label 
+                  htmlFor="image-upload"
+                  className="btn-secondary inline-block cursor-pointer text-center disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isUploading ? 'Uploading...' : '📤 Upload Image from Device'}
                 </label>
                 <p className="text-xs text-gray-500 dark:text-gray-500 mt-2">
-                  Supported: JPEG, PNG, WEBP, GIF (Max 5MB)
+                  Supported: All image formats (Max 5MB)
                 </p>
-              </div>
-
-              {/* Or Image URL */}
-              <div className="mb-2">
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Or enter image URL:</p>
-                <input
-                  type="url"
-                  value={formData.image}
-                  onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                  className="input-field"
-                  placeholder="https://example.com/image.jpg"
-                />
               </div>
 
               {/* Image Preview */}

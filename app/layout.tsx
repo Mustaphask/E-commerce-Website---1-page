@@ -7,8 +7,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "NewXShop - Modern E-commerce",
-  description: "Discover amazing products at unbeatable prices",
+  title: "Sportify - Sportswear • Sneakers • Fitness",
+  description: "Premium athletic footwear and sportswear. Run faster, live stronger. Authentic brands, verified quality.",
 };
 
 export default function RootLayout({
