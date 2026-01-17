@@ -5,6 +5,7 @@ import { motion } from 'framer-motion'
 import { ProductCard } from '@/components/ui/ProductCard'
 import { ProductCardSkeleton } from '@/components/ui/ProductCardSkeleton'
 import { getTranslations, type Locale } from '@/lib/i18n'
+import { Container } from '@/components/layout/Container'
 
 interface Product {
   id: number
@@ -56,8 +57,8 @@ export function FeaturedProducts({ locale, selectedCategory }: FeaturedProductsP
   const displayProducts = filteredProducts.slice(0, 8)
 
   return (
-    <section id="products" className="py-16 md:py-20 bg-gray-50 dark:bg-gray-950">
-      <div className="container mx-auto px-4 max-w-7xl">
+    <section id="products" className="w-full py-16 md:py-20 bg-gray-50 dark:bg-gray-950">
+      <Container>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -65,10 +66,10 @@ export function FeaturedProducts({ locale, selectedCategory }: FeaturedProductsP
           transition={{ duration: 0.6 }}
           className={`mb-12 ${isRTL ? 'text-right' : 'text-left'}`}
         >
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-black mb-4 text-black dark:text-white">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4 text-black dark:text-white">
             {selectedCategory ? 'Category Products' : 'Featured Products'}
           </h2>
-          <p className="text-gray-600 dark:text-gray-400 text-lg">
+          <p className="text-gray-600 dark:text-gray-400 text-base">
             {selectedCategory 
               ? 'Discover amazing products in this category' 
               : 'Handpicked products just for you'}
@@ -98,7 +99,7 @@ export function FeaturedProducts({ locale, selectedCategory }: FeaturedProductsP
             ))}
           </div>
         )}
-      </div>
+      </Container>
     </section>
   )
 }
