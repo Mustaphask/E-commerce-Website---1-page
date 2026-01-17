@@ -28,6 +28,7 @@ model User {
   mobile   String  @unique
   email    String? @unique
   password String
+  address  String? @db.Text
 
   orders Order[]
   cart   Cart?

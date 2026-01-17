@@ -85,6 +85,7 @@ export async function GET(request: Request) {
         role: true,
         mobile: true,
         email: true,
+        address: true,
       },
     });
 
@@ -103,6 +104,7 @@ export async function GET(request: Request) {
         role: user.role,
         mobile: user.mobile,
         email: user.email,
+        address: user.address,
       },
     });
   } catch (error: any) {
